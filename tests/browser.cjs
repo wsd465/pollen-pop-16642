@@ -27,7 +27,7 @@ async function exercise(channel){
     const press=key=>p.keyboard.press(key);
     const advance=n=>p.evaluate(n=>window.review.advance(n),n);
     const snap=()=>p.evaluate(()=>window.review.snapshot());
-    const png=async name=>p.screenshot({path:path.join(out,name),animations:'disabled'});
+    const capture=async name=>p.screenshot({path:path.join(out,name),type:'jpeg',quality:92,animations:'disabled'});
     for(const scene of ['A','B']){
       await p.goto(base+'?scene='+scene+'&step=1');
       const log=row.scenes[scene]=[];
@@ -35,8 +35,10 @@ async function exercise(channel){
         const s=await advance(ticks);
         assert.deepEqual(s.slots,expected);assert.equal(s.score,score);assert.equal(s.removed,removed);assert.equal(s.top,top);
         assert.equal(await p.locator('#score').textContent(),String(score));
-        const image=channel+'-'+scene+'-'+log.length+'.png';
-        await png(image);log.push({action,ticks,image,...s});
+        const image=channel+'-'+scene+'-'+log.length+'.jpg';
+        const inputFrame=s.frame-ticks,inputMs=Math.round(inputFrame*1000/60);
+        const key=(scene==='A'?['Start',null,'Space',null]:['Restart','Space','ArrowLeft','Space'])[log.length];
+        await capture(image);log.push({action,key,inputFrame,inputMs,ticks,image,...s});
       }
       await click('action');
       if(scene==='A'){
@@ -73,7 +75,7 @@ async function exercise(channel){
     // Real-time launch without review flags. Exercise DOM controls and local-file resources.
     await p.goto(base);await p.waitForTimeout(220);
     assert.equal(await p.evaluate(()=>typeof window.review),'undefined');
-    await png(channel+'-home.png');
+    await capture(channel+'-home.jpg');
     await click('help');assert.ok(await p.locator('dialog').isVisible());await click('primary');
     await click('audio');assert.ok(await p.locator('#audio use').getAttribute('href')==='#mute');await click('audio');
     await click('action');await press('Space');
@@ -92,7 +94,7 @@ async function exercise(channel){
     await m.waitForFunction(()=>window.review.snapshot().top===0);
     await m.tap('#action');mt=await m.evaluate(()=>window.review.advance(12));
     assert.deepEqual(mt.slots,[2,1,...empty().slice(2)]);
-    await m.goto(base);await m.screenshot({path:path.join(out,channel+'-mobile.png')});
+    await m.goto(base);await m.screenshot({path:path.join(out,channel+'-mobile.jpg'),type:'jpeg',quality:92});
     for(const [width,height] of [[320,568],[390,844],[844,390],[1024,768],[1920,1080]]){
       await m.setViewportSize({width,height});
       await m.waitForFunction(w=>document.getElementById('field').width===Math.round(w*Math.min(2,devicePixelRatio)),width);

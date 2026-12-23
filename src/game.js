@@ -44,6 +44,9 @@ function hud(full=false){
     $('time').textContent=label;$('time').style.color=t<=10?'#c33c22':'';
     $('bar').style.width=t/90*100+'%';$('bar').style.background=t<=10?'#e35329':'';
   }
+  if(scene!=='play'||stepMode){
+    $('test').hidden=false;$('test').textContent='G16642 · '+scene+' · F'+s.frame+' · '+Math.round(s.frame*1000/60)+' ms · 已消 '+s.removed;
+  }
   if(!full)return;
   $('score').textContent=s.score;$('record').textContent=best;
   [...$('stars').children].forEach((el,i)=>el.classList.toggle('on',s.score>=thresholds[i]));
@@ -51,9 +54,6 @@ function hud(full=false){
   for(let i=0;i<3;i++){
     const x=67+123*i;
     q.oval(x,72,57,57,'#f4dfad','#e6b966',3);q.bloom(x,70,52,s.queue[i+1]);
-  }
-  if(scene!=='play'||stepMode){
-    $('test').hidden=false;$('test').textContent='G16642 · '+scene+' · F'+s.frame+' · '+Math.round(s.frame*1000/60)+' ms · 已消 '+s.removed;
   }
 }
 function finish(){
