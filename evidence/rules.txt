@@ -1,0 +1,1 @@
+PASS A/B, circular adjacency, two waves, full ring, simultaneous matches, controls, timer, misses, 100 repeatable rounds
