@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a7def4">
+<title>蜂巢拾色 · Pollen Pop</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="field" aria-label="十二格蜂巢，正上方接住花粉"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="sound" viewBox="0 0 32 32"><path d="M4 12H9L16 6V26L9 20H4Z" fill="currentColor"/><path d="M21 11Q26 16 21 21M25 7Q33 16 25 25"/></symbol>
+<symbol id="mute" viewBox="0 0 32 32"><path d="M4 12H9L16 6V26L9 20H4Z" fill="currentColor"/><path d="M21 12L29 20M29 12L21 20"/></symbol>
+<symbol id="pause" viewBox="0 0 32 32"><path d="M11 7V25M21 7V25" stroke-width="6"/></symbol>
+<symbol id="play" viewBox="0 0 32 32"><path d="M8 5Q8 3 11 5L27 15Q29 16 27 18L11 28Q8 29 8 26Z" fill="currentColor"/></symbol>
+<symbol id="arrow" viewBox="0 0 32 32"><path d="M25 24A11 11 0 1 0 6 14M4 6L5 16L14 14" stroke-width="4"/></symbol>
+<symbol id="down" viewBox="0 0 32 32"><path d="M16 4V23M7 15L16 24L25 15M6 29H26" stroke-width="4"/></symbol>
+<symbol id="cup" viewBox="0 0 32 32"><path d="M8 6H3Q3 17 11 17M24 6H29Q29 17 21 17M16 20V26M10 27H22"/><path d="M8 4H24Q24 20 16 20Q8 20 8 4Z" fill="#ffc12d"/></symbol>
+<symbol id="clock" viewBox="0 0 32 32"><circle cx="16" cy="18" r="11"/><path d="M13 3H19M16 3V6M16 12V18L20 20"/></symbol>
+<symbol id="star" viewBox="0 0 32 32"><path d="M16 2L20.5 10.5L30 12L23 19L25 29L16 24L7 29L9 19L2 12L11.5 10.5Z" stroke-width="2"/></symbol>
+</defs></svg>
+<header>
+<div class="brand"><canvas id="logo" width="152" height="152"></canvas><div><h1>蜂巢拾色</h1><span>POLLEN POP</span></div></div>
+<nav><button id="stop" title="暂停 (P)" hidden aria-label="暂停"><svg><use href="#pause"/></svg></button><button id="audio" title="关闭声音" aria-label="关闭声音"><svg><use href="#sound"/></svg></button><button id="help" title="玩法说明" aria-label="玩法说明">?</button></nav>
+</header>
+<main>
+<section class="card scores">
+<div class="label">本局得分</div><strong id="score">0</strong>
+<div id="stars"><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg></div>
+<div class="line"></div><div class="best"><svg><use href="#cup"/></svg>最高分 <b id="record">0</b></div>
+</section>
+<section class="card next">
+<div class="label">接下来</div><canvas id="queue" width="376" height="146" aria-label="后续三颗花粉"></canvas>
+<div class="line"></div><div class="timer"><svg><use href="#clock"/></svg><b id="time">01:30</b></div>
+<div class="track"><div id="bar"></div></div>
+</section>
+<div id="controls"><button id="left" class="turn" aria-label="向左旋转"><svg><use href="#arrow"/></svg></button>
+<button id="action"><svg><use href="#play"/></svg><span>开始游戏</span></button>
+<button id="right" class="turn" aria-label="向右旋转"><svg><use href="#arrow"/></svg></button></div>
+<div id="hint">转动蜂巢，让相邻的 4 颗同色花粉开花！</div>
+</main>
+<div id="test" hidden></div>
+<dialog id="dialog" aria-labelledby="heading">
+<h2 id="heading"></h2><div id="message"></div>
+<div class="options"><button id="primary"></button><button id="secondary" hidden>重新开始</button></div>
+</dialog>
+<script src="src/rules.js"></script><script src="assets/art.js"></script>
+<script src="assets/meadow.js"></script><script src="assets/chimes.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
