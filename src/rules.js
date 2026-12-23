@@ -42,7 +42,7 @@
     const rng=generator(seed),bag=[],slots=Array(12).fill(0);
     if(scene!=='B')slots[9]=slots[10]=slots[11]=1;
     if(scene==='play'){slots[3]=2;slots[4]=2;slots[7]=3;}
-    const queue=scene==='B'?[1,2,3]:[1,2,2,3,3,1,1];
+    const queue=scene==='B'?[1,2,3,3]:[1,2,2,3,3,1,1];
     function draw(){
       if(!bag.length){
         const pairs=[1,2,3,1,2,3];

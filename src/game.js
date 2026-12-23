@@ -182,7 +182,13 @@ function loop(now){
   }
   requestAnimationFrame(loop);
 }
-$('action').onclick=()=>input('drop');$('left').onclick=()=>input('left');$('right').onclick=()=>input('right');
+for(const [id,key] of [['action','drop'],['left','left'],['right','right']]){
+  const button=$(id);
+  button.onpointerup=e=>{
+    if(e.pointerType==='touch'&&e.isPrimary&&button.contains(document.elementFromPoint(e.clientX,e.clientY)))input(key);
+  };
+  button.onclick=e=>{if(e.pointerType!=='touch'&&!e.sourceCapabilities?.firesTouchEvents)input(key)};
+}
 let drag=null;
 $('field').onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0||Math.hypot(e.clientX-cx,e.clientY-cy)>300*scale)return;

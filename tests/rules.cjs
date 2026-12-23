@@ -6,6 +6,7 @@ let s=R.create('A');
 R.act(s,'drop');
 assert.deepEqual(s.slots,empty());assert.equal(s.score,40);assert.equal(s.removed,4);
 s=R.create('B');
+assert.equal(s.queue.length>=4,true,'current flower plus three previews');
 R.act(s,'drop'); advance(s,9);R.act(s,'left');R.act(s,'drop');
 assert.deepEqual(s.slots,[1,2,...empty().slice(2)]);assert.equal(s.score,0);assert.equal(s.removed,0);
 const chain=R.resolve([1,1,1,1,2,2,0,2,2,3,0,0]);
