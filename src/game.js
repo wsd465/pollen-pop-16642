@@ -13,8 +13,8 @@ function resize(){
   width=innerWidth;height=innerHeight;dpr=Math.min(2,devicePixelRatio||1);
   const compact=width/height<1.07;
   document.body.classList.toggle('compact',compact);
-  scale=compact?Math.min(width/570,height/1120):Math.min(width/1210,height/900);
-  cx=width/2;cy=height/2+(compact?66:-22)*scale;
+  scale=compact?Math.min(width/570,height/1150):Math.min(width/1210,height/900);
+  cx=width/2;cy=height/2+(compact?88:-22)*scale;
   document.documentElement.style.fontSize=scale+'px';
   document.body.style.setProperty('--cy',cy+'px');
   paintMeadow($('sky'),width,height,dpr);
@@ -42,7 +42,7 @@ function hud(full=false){
   const label=('0'+Math.floor(t/60)).slice(-2)+':'+('0'+t%60).slice(-2);
   if($('time').textContent!==label||full){
     $('time').textContent=label;$('time').style.color=t<=10?'#c33c22':'';
-    $('bar').style.width=t/90*100+'%';$('bar').style.backgroundColor=t<=10?'#e35329':'';
+    $('bar').style.width=t/90*100+'%';$('bar').style.background=t<=10?'#e35329':'';
   }
   if(!full)return;
   $('score').textContent=s.score;$('record').textContent=best;
@@ -95,7 +95,7 @@ function overlay(kind){
   const help=kind==='help',over=kind==='over';
   $('heading').textContent=help?'怎样让花粉开花？':over?(state.reason==='full'?'蜂巢装满啦':'采蜜结束'):'休息一下';
   $('message').innerHTML=help?
-    '<p>① 左右旋转蜂巢，让顶部空格接住花粉。点「快速落下」或按空格就能立即接住。</p><p>② 相邻同色满 4 颗一起消除，每颗 10 分。补位后再次消除，得分依次翻至 2 倍、3 倍。</p><p>③ 落到已占格会损失 2 秒。90 秒用完或蜂巢填满，本局结束。</p><p>得分达到 80、180、320 各亮一星。方向键或 A / D 旋转，P 暂停。</p>':
+    '<p>① 点箭头或在蜂巢上左右滑动，让顶部空格接住花粉。点「快速落下」或按空格立即接住。</p><p>② 相邻同色满 4 颗一起消除，每颗 10 分。补位后再次消除，得分依次为 2 倍、3 倍。</p><p>③ 落到已占格会损失 2 秒。90 秒用完或蜂巢填满，本局结束。</p><p>得分达到 80、180、320 各亮一星。方向键或 A / D 旋转，P 暂停。</p>':
     over?'<strong>'+state.score+'</strong> 分<br>消除 '+state.removed+' 颗 · 最高 '+state.bestChain+' 连消<br>获得 '+thresholds.filter(x=>state.score>=x).length+' / 3 颗星':
     '本局 '+state.score+' 分 · 还剩 '+Math.ceil(state.remaining/60)+' 秒';
   $('primary').textContent=help?'知道了':over?'再玩一局':'继续游戏';
@@ -148,17 +148,22 @@ function draw(){
   }else{
     s.slots.forEach((v,i)=>v&&flower(i,v,elapsed<9&&i===e?.top?43+4*Math.sin(elapsed*.35):43));
   }
-  if(elapsed<49&&e&&(e.type==='miss'||e.points)){
+  if(e&&((e.type==='miss'&&elapsed<35)||(e.points&&elapsed<34*e.waves.length+15))){
     const i=Math.min(Math.floor(elapsed/34),(e.waves?.length||1)-1),w=e.waves?.[i];
-    const caption=w?'+'+w.delta+(i?'  ×'+(i+1)+' 连消':''):'−2 秒';
-    c.save();c.globalAlpha=Math.min(1,(49-elapsed)/14);c.textAlign='center';c.font='900 36px "Microsoft YaHei",sans-serif';
-    c.strokeStyle='#733708';c.lineWidth=7;c.strokeText(caption,0,129-phase*.6);c.fillStyle=w?'#fffcd0':'#ffbda6';c.fillText(caption,0,129-phase*.6);c.restore();
+    const caption=w?'+'+w.delta+(i?'  '+(i+1)+'连消':''):'−2 秒';
+    const age=w?elapsed-i*34:elapsed;
+    c.save();c.globalAlpha=Math.min(1,((w?49:35)-age)/14);c.textAlign='center';c.font='900 36px "Microsoft YaHei",sans-serif';
+    c.strokeStyle='#733708';c.lineWidth=7;c.strokeText(caption,0,129-age*.6);c.fillStyle=w?'#fffcd0':'#ffbda6';c.fillText(caption,0,129-age*.6);c.restore();
   }
   const progress=mode==='ready'?0:s.age/R.interval(s);
   const py=-352+progress*(y0+352)+(mode==='ready'?bob:0);
-  if(progress<.55){
+  if(progress<.12){
     a.path('M-14 -297L0 -284L14 -297',null,'#fffbe0',12);
     a.path('M-14 -297L0 -284L14 -297',null,'#d8781b',6);
+  }
+  if(blocked&&!s.delay&&mode==='running'){
+    c.font='bold 20px "Microsoft YaHei",sans-serif';c.textAlign='center';c.strokeStyle='#fff9d7';c.lineWidth=6;
+    c.strokeText('转到空格',0,119);c.fillStyle='#a23116';c.fillText('转到空格',0,119);
   }
   if(!s.delay||mode==='ready'){
     a.oval(0,py,46,46,'#fffceaab','#fffef5',3);
@@ -178,6 +183,21 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 $('action').onclick=()=>input('drop');$('left').onclick=()=>input('left');$('right').onclick=()=>input('right');
+let drag=null;
+$('field').onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||Math.hypot(e.clientX-cx,e.clientY-cy)>300*scale)return;
+  drag={id:e.pointerId,x:e.clientX};
+  $('field').setPointerCapture(e.pointerId);
+};
+$('field').onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const step=60*scale;
+  while(Math.abs(e.clientX-drag.x)>=step){
+    const dir=Math.sign(e.clientX-drag.x);
+    input(dir<0?'left':'right');drag.x+=step*dir;
+  }
+};
+$('field').onlostpointercapture=()=>{drag=null};
 $('audio').onclick=()=>{
   const on=Chimes.toggle();$('audio').querySelector('use').setAttribute('href',on?'#sound':'#mute');
   $('audio').title=on?'关闭声音':'打开声音';$('audio').setAttribute('aria-label',$('audio').title);

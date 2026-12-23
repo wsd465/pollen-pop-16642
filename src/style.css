@@ -51,7 +51,7 @@ h2{font-size:35rem;margin:0 0 20rem}
 .compact header{top:22rem;left:4%;right:4%}
 .compact .brand{gap:3rem}.compact #logo{width:57rem;height:57rem}.compact h1{font-size:30rem}.compact .brand span{font-size:11rem;letter-spacing:4.2rem}
 .compact nav{gap:12rem}.compact nav button{width:54rem;height:54rem}
-.compact .card{top:-492rem;height:116rem;width:244rem;border-radius:27rem;padding:10rem;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:10rem}
+.compact .card{top:-538rem;height:116rem;width:244rem;border-radius:27rem;padding:10rem;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:10rem}
 .compact .scores{right:10rem}.compact .next{left:10rem}
 .compact #score{font-size:36rem}.compact .label{font-size:21rem;letter-spacing:0}
 .compact #stars,.compact .line,.compact .track{display:none}
@@ -61,4 +61,15 @@ h2{font-size:35rem;margin:0 0 20rem}
 .compact #controls{gap:20rem}.compact .turn{width:91rem;height:91rem}
 .compact #hint{top:443rem}
 .compact dialog{font-size:24rem}
+#hint{border-radius:32rem;background:#ffffdeed;padding:5rem 20rem;top:420rem;box-shadow:0 2rem 0 #8a68384d}
+.compact #hint{top:436rem}
+#field{pointer-events:auto;touch-action:none}
+@media (orientation:landscape) and (max-height:540px){
+  .card{transform:scale(1.15)}
+  nav button{width:77rem;height:77rem;font-size:45rem}
+  nav svg{font-size:40rem}
+  #hint{font-size:21rem}
+  .turn{width:90rem;height:90rem}
+  dialog{width:730rem;font-size:26rem}
+}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
